@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
   <title>랜덤 명언 생성기</title>
 
-  <!-- 예쁜 폰트 (Google Fonts) -->
+  <!-- 폰트: 로딩 실패해도 시스템 폰트로 자연스럽게 대체됨 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=SUIT:wght@400;600;800&display=swap" rel="stylesheet">
@@ -19,13 +20,18 @@
       --shadow: 0 20px 60px rgba(0,0,0,.25);
     }
 
-    /* 배경: 인스타 감성 그라데이션 + 은은한 패턴 */
+    /* ✅ 모바일 깨짐(가로 스크롤) 방지 기본 세팅 */
+    * { box-sizing: border-box; }
+    html, body { width: 100%; }
+    body { margin: 0; overflow-x: hidden; }
+
+    /* ✅ 배경 */
     body{
-      margin: 0;
-      min-height: 100vh;
+      min-height: 100svh; /* 모바일 주소창 변화에도 안정적 */
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: 20px;
+
       font-family: "SUIT", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
 
@@ -34,10 +40,8 @@
         radial-gradient(900px 600px at 80% 25%, rgba(120, 210, 255, .55), transparent 60%),
         radial-gradient(900px 700px at 50% 90%, rgba(255, 210, 120, .45), transparent 60%),
         linear-gradient(135deg, #0b1020, #111a36);
-      overflow-x: hidden;
     }
 
-    /* 배경에 살짝 반짝이는 느낌 */
     body::before{
       content:"";
       position: fixed;
@@ -50,22 +54,25 @@
       pointer-events: none;
     }
 
+    /* ✅ 컨테이너: 모바일은 꽉, PC는 예쁘게 제한 */
     .wrap{
       width: min(760px, 100%);
       display: grid;
-      gap: 16px;
+      gap: 14px;
     }
 
+    /* ✅ 헤더: 모바일에서는 세로로 자연스럽게 */
     header{
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     h1{
       margin: 0;
-      font-size: clamp(22px, 3.2vw, 30px);
+      font-size: clamp(22px, 5.2vw, 32px);
       letter-spacing: -0.02em;
       font-weight: 800;
     }
@@ -76,12 +83,12 @@
       color: var(--sub);
     }
 
-    /* 글래스 카드 */
+    /* ✅ 카드 */
     .card{
       border: 1px solid var(--border);
       background: var(--card);
       border-radius: 22px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: var(--shadow);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -89,7 +96,6 @@
       overflow: hidden;
     }
 
-    /* 카드 위에 은은한 빛 줄기 */
     .card::before{
       content:"";
       position:absolute;
@@ -103,35 +109,39 @@
 
     .quote{
       margin: 6px 0 10px;
-      font-size: clamp(20px, 3.4vw, 30px);
+      font-size: clamp(18px, 4.6vw, 30px);
       line-height: 1.35;
       letter-spacing: -0.02em;
       font-weight: 700;
+      word-break: keep-all;
     }
 
     .author{
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       color: var(--sub);
       font-weight: 600;
     }
 
+    /* ✅ 버튼 줄: 모바일에서 버튼이 너무 좁아지면 자동으로 아래로 */
     .row{
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
     button{
+      width: 100%;
       border: 1px solid rgba(255,255,255,.18);
       background: rgba(255,255,255,.14);
       color: var(--text);
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-radius: 14px;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       transition: transform .12s ease, background .12s ease, border-color .12s ease;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     button:hover{
@@ -144,7 +154,6 @@
       transform: translateY(0px) scale(.99);
     }
 
-    /* 메인 버튼은 살짝 더 “강조” */
     .primary{
       background: linear-gradient(135deg, rgba(255,120,170,.55), rgba(120,210,255,.45));
       border-color: rgba(255,255,255,.28);
@@ -154,20 +163,37 @@
       background: linear-gradient(135deg, rgba(255,120,170,.65), rgba(120,210,255,.55));
     }
 
-    /* 아래 작은 텍스트 */
     .footer{
       font-size: 13px;
       color: var(--sub);
       text-align: center;
     }
 
-    /* 명언 바뀔 때 살짝 페이드 */
     .fade{
       animation: fadeUp .22s ease;
     }
     @keyframes fadeUp{
       from{ opacity: .2; transform: translateY(4px); }
       to{ opacity: 1; transform: translateY(0); }
+    }
+
+    /* ✅ 아주 작은 폰(예: 360px 이하)에서는 버튼을 세로로 */
+    @media (max-width: 380px){
+      .row{ grid-template-columns: 1fr; }
+      .hint{ font-size: 13px; }
+      .card{ padding: 18px; }
+    }
+
+    /* ✅ 큰 화면(PC)에서는 여백을 조금 더 */
+    @media (min-width: 900px){
+      body{ padding: 28px; }
+      .card{ padding: 24px; }
+    }
+
+    /* ✅ 모션 민감 사용자 배려(선택) */
+    @media (prefers-reduced-motion: reduce){
+      .fade{ animation: none; }
+      button{ transition: none; }
     }
   </style>
 </head>
@@ -184,7 +210,7 @@
       <p id="author" class="author"></p>
 
       <div class="row">
-        <button id="btn" class="primary">오늘의 문장 뽑기</button>
+        <button id="btn" class="primary">오늘의 문장</button>
         <button id="copy">복사</button>
       </div>
     </div>
@@ -197,7 +223,7 @@
       { text: "시작이 반이다.", author: "양은수" },
       { text: "천천히 가도 괜찮다. 멈추지만 않으면 된다.", author: "양은수" },
       { text: "완벽하려고 하지 말고, 완성하자.", author: "양은수" },
-      { text: "작은 습관이 큰 변화를 만든다.", author: "양은수" },
+      { text: "늦었다고 생각할때가 진짜 늦었다.", author: "박명수" },
       { text: "배운다는 건, 어제보다 덜 모르는 것.", author: "양은수" }
     ];
 
@@ -210,10 +236,9 @@
       const idx = Math.floor(Math.random() * quotes.length);
       const q = quotes[idx];
 
-      // 애니메이션(페이드) 효과: 클래스 붙였다가 떼기
       quoteEl.classList.remove("fade");
       authorEl.classList.remove("fade");
-      void quoteEl.offsetWidth; // 리플로우 트릭(초보는 그냥 '애니메이션 리셋'이라고 생각)
+      void quoteEl.offsetWidth;
       quoteEl.classList.add("fade");
       authorEl.classList.add("fade");
 
